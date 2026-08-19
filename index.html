@@ -1,0 +1,721 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>BLACKWOOD MASSACRE</title>
+
+    <!-- PY-SCRIPT -->
+    <link rel="stylesheet"
+          href="https://pyscript.net/releases/2024.1.1/core.css">
+
+    <script type="module"
+            src="https://pyscript.net/releases/2024.1.1/core.js">
+    </script>
+
+    <!-- CSS DO JOGO -->
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- =========================================================
+         EFEITOS CRT
+         ========================================================= -->
+
+    <div class="crt-overlay"></div>
+    <div class="screen-noise"></div>
+
+
+    <!-- =========================================================
+         OVERLAY DE TRANSIÇÃO
+         ========================================================= -->
+
+    <div class="transition-overlay hidden"
+         id="transition-overlay">
+
+        <div class="transition-title"
+             id="transition-title"
+             data-text="LAGO BLACKWOOD">
+
+            LAGO BLACKWOOD
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================================================
+         ÁUDIO DO JOGO
+         CONTROLADO PELO jogo.py
+         ========================================================= -->
+
+    <audio id="background-audio"
+           preload="auto"
+           loop>
+    </audio>
+
+    <audio id="sound-effects"
+           preload="auto">
+    </audio>
+
+
+    <!-- =========================================================
+         CONTAINER PRINCIPAL
+         ========================================================= -->
+
+    <main class="game-container">
+
+
+        <!-- =====================================================
+             CABEÇALHO
+             ===================================================== -->
+
+        <header class="game-header">
+
+            <div class="header-left">
+
+                <span class="status-light"></span>
+
+                <span>
+                    BLACKWOOD SYSTEM
+                </span>
+
+            </div>
+
+
+            <div class="header-center">
+
+                BLACKWOOD MASSACRE
+
+            </div>
+
+
+            <div class="header-right">
+
+                <span id="clock">
+                    02:13
+                </span>
+
+            </div>
+
+        </header>
+
+
+
+        <!-- =====================================================
+             TELA INICIAL
+             ===================================================== -->
+
+        <section class="title-screen"
+                 id="title-screen">
+
+            <div class="title-glitch"
+                 data-text="BLACKWOOD">
+
+                BLACKWOOD
+
+            </div>
+
+
+            <div class="title-subtitle">
+
+                MASSACRE
+
+            </div>
+
+
+            <div class="title-line">
+
+                ─────────────────────────────
+
+            </div>
+
+
+            <p class="title-warning">
+
+                ALGUMAS PORTAS DEVEM PERMANECER FECHADAS.
+
+            </p>
+
+
+            <!-- NOME DO JOGADOR -->
+
+            <div class="input-section">
+
+                <label for="player-name-input">
+
+                    DIGITE SEU NOME:
+
+                </label>
+
+
+                <input
+                    type="text"
+                    id="player-name-input"
+                    placeholder="JOHN DOE"
+                    maxlength="50"
+                    autocomplete="off"
+                >
+
+            </div>
+
+
+            <!-- BOTÕES -->
+
+            <button
+                class="retro-button primary"
+                id="start-button"
+                py-click="iniciar_jogo">
+
+                [ INICIAR JOGO ]
+
+            </button>
+
+
+            <button
+                class="retro-button"
+                id="instructions-button"
+                py-click="mostrar_instrucoes">
+
+                [ COMO JOGAR ]
+
+            </button>
+
+
+            <div class="title-footer">
+
+                SYSTEM 1998 //
+                BLACKWOOD POLICE DEPARTMENT
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             TELA DO JOGO
+             ===================================================== -->
+
+        <section
+            class="game-screen hidden"
+            id="game-screen">
+
+
+            <!-- =================================================
+                 BARRA SUPERIOR
+                 ================================================= -->
+
+            <div class="chapter-bar">
+
+                <span id="chapter-name">
+
+                    PRÓLOGO
+
+                </span>
+
+
+                <span class="chapter-time">
+
+                    <span id="game-time">
+
+                        02:13
+
+                    </span>
+
+                </span>
+
+            </div>
+
+
+
+            <!-- =================================================
+                 STATUS
+                 ================================================= -->
+
+            <section class="status-panel">
+
+
+                <!-- SANIDADE -->
+
+                <div class="status-item">
+
+                    <span class="status-label">
+
+                        SANIDADE
+
+                    </span>
+
+
+                    <div class="status-bar">
+
+                        <div
+                            class="status-fill sanity"
+                            id="sanity-bar">
+                        </div>
+
+                    </div>
+
+
+                    <span
+                        class="status-value"
+                        id="sanity-value">
+
+                        100%
+
+                    </span>
+
+                </div>
+
+
+
+                <!-- PISTAS -->
+
+                <div class="status-item">
+
+                    <span class="status-label">
+
+                        PISTAS
+
+                    </span>
+
+
+                    <span
+                        class="status-number"
+                        id="clue-count">
+
+                        0
+
+                    </span>
+
+                </div>
+
+
+
+                <!-- INVENTÁRIO -->
+
+                <div class="status-item">
+
+                    <span class="status-label">
+
+                        INVENTÁRIO
+
+                    </span>
+
+
+                    <span
+                        class="status-number"
+                        id="inventory-count">
+
+                        0
+
+                    </span>
+
+                </div>
+
+            </section>
+
+
+
+            <!-- =================================================
+                 ÁREA DA HISTÓRIA
+                 ================================================= -->
+
+            <section class="story-panel">
+
+
+                <!-- LOCALIZAÇÃO -->
+
+                <div class="location-label">
+
+                    <span class="location-symbol">
+
+                        ►
+
+                    </span>
+
+
+                    <span id="location">
+
+                        CASA DESCONHECIDA
+
+                    </span>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     IMAGEM DA CENA
+
+                     O jogo.py controla este elemento através de:
+
+                     mostrar_imagem("assets/floresta.jpg")
+                     ================================================= -->
+
+                <div
+                    class="scene-image-container hidden"
+                    id="scene-image-container">
+
+                    <img
+                        id="scene-image"
+                        class="scene-image"
+                        src=""
+                        alt="Imagem da cena"
+                    >
+
+                </div>
+
+
+
+                <!-- =================================================
+                     TEXTO
+                     ================================================= -->
+
+                <div class="story-content">
+
+                    <div
+                        class="story-text"
+                        id="story-text">
+                    </div>
+
+
+                    <div
+                        class="story-cursor"
+                        id="story-cursor">
+
+                        _
+
+                    </div>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     NOTIFICAÇÃO DE PISTA
+                     ================================================= -->
+
+                <div
+                    class="clue-notification hidden"
+                    id="clue-notification">
+
+
+                    <div class="notification-title">
+
+                        [ NOVA PISTA ]
+
+                    </div>
+
+
+                    <div id="clue-text"></div>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     NOTIFICAÇÃO DE ITEM
+                     ================================================= -->
+
+                <div
+                    class="item-notification hidden"
+                    id="item-notification">
+
+
+                    <div class="notification-title item">
+
+                        [ ITEM ADQUIRIDO ]
+
+                    </div>
+
+
+                    <div id="item-text"></div>
+
+                </div>
+
+
+
+                <!-- =================================================
+                     ESCOLHAS
+
+                     O jogo.py criará os botões aqui.
+
+                     Não precisamos mais do game.js.
+                     ================================================= -->
+
+                <div
+                    class="choices"
+                    id="choices">
+
+                </div>
+
+
+            </section>
+
+
+
+            <!-- =================================================
+                 RODAPÉ
+                 ================================================= -->
+
+            <footer class="game-footer">
+
+
+                <div class="footer-left">
+
+                    <span>
+
+                        PLAYER:
+
+                    </span>
+
+
+                    <span id="player-name">
+
+                        JOHN DOE
+
+                    </span>
+
+                </div>
+
+
+
+                <div class="footer-center">
+
+                    <span id="save-status">
+
+                        SYSTEM READY
+
+                    </span>
+
+                </div>
+
+
+
+                <div class="footer-right">
+
+
+                    <!-- MÚSICA -->
+
+                    <button
+                        class="audio-button"
+                        id="music-button"
+                        py-click="alternar_musica">
+
+                        ♪ MUSIC: ON
+
+                    </button>
+
+
+                    <!-- EFEITOS -->
+
+                    <button
+                        class="audio-button"
+                        id="sound-button"
+                        py-click="alternar_som">
+
+                        ♫ FX: ON
+
+                    </button>
+
+
+                    <!-- SAIR -->
+
+                    <button
+                        class="audio-button"
+                        id="exit-button"
+                        py-click="sair_jogo">
+
+                        [ SAIR ]
+
+                    </button>
+
+                </div>
+
+            </footer>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             TELA DE INSTRUÇÕES
+             ===================================================== -->
+
+        <section
+            class="instructions-screen hidden"
+            id="instructions-screen">
+
+
+            <div class="terminal-window">
+
+
+                <div class="terminal-header">
+
+                    BLACKWOOD SYSTEM // HELP
+
+                </div>
+
+
+                <div class="terminal-body">
+
+
+                    <p>
+
+                        &gt; COMO JOGAR
+
+                    </p>
+
+
+                    <p>
+
+                        Blackwood Massacre é uma
+                        aventura narrativa interativa.
+
+                    </p>
+
+
+                    <p>
+
+                        Suas escolhas alteram a investigação,
+                        sua sanidade e o final da história.
+
+                    </p>
+
+
+                    <br>
+
+
+                    <p class="green">
+
+                        [1] Escolha uma opção
+
+                    </p>
+
+
+                    <p class="green">
+
+                        [2] Observe as pistas
+
+                    </p>
+
+
+                    <p class="green">
+
+                        [3] Controle sua sanidade
+
+                    </p>
+
+
+                    <p class="green">
+
+                        [4] Descubra a verdade
+
+                    </p>
+
+
+                    <br>
+
+
+                    <p class="warning-text">
+
+                        AVISO:
+
+                    </p>
+
+
+                    <p>
+
+                        Este jogo contém violência,
+                        bullying, drogas e temas psicológicos.
+
+                    </p>
+
+
+                    <br>
+
+
+                   <button
+    class="retro-button"
+    id="back-button"
+    py-click="voltar_titulo">   <!-- <-- corrigido -->
+    [ VOLTAR ]
+</button>
+
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =====================================================
+             TELA DE DESPEDIDA
+             ===================================================== -->
+
+        <section
+            class="goodbye-screen hidden"
+            id="goodbye-screen">
+
+
+            <div class="goodbye-container">
+
+
+                <div class="goodbye-text">
+
+                    OBRIGADO POR JOGAR
+
+                </div>
+
+
+                <div class="goodbye-divider">
+
+                    ─────────────────────────────
+
+                </div>
+
+
+                <div class="goodbye-subtitle">
+
+                    Até a próxima em Blackwood...
+
+                </div>
+
+
+                <div
+                    class="goodbye-footer"
+                    id="goodbye-timer">
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- =========================================================
+         PYTHON DO JOGO
+
+         NÃO EXISTE MAIS:
+
+         <script src="game.js"></script>
+
+         O jogo.py assume o controle.
+         ========================================================= -->
+
+    <script type="py"
+            src="./jogo.py">
+    </script>
+
+</body>
+
+</html>
